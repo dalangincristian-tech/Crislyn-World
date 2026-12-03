@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500">
+  <rect width="900" height="500" fill="#596779"/>
+  <path d="M300 500c20-160 15-310-15-500h300c-28 190-35 340-15 500Z" fill="#172b46"/>
+  <g fill="none" stroke="#e9cfa9" stroke-width="15" opacity=".7">
+    <path d="M375 500c40-120-20-220 20-500"/><path d="M500 500c-30-130 30-250-10-500"/><path d="M430 160l45 40-35 55 50 45"/>
+  </g>
+</svg>

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0B1A2B">
+  <meta name="description" content="Crislyn World is a community tree science and citizen science platform.">
+  <title>Crislyn World — Community tree science</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="supabase-config.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="atmosphere" aria-hidden="true"><img id="atmosphere-photo" alt=""><video id="atmosphere-video" muted loop playsinline preload="metadata" tabindex="-1"></video></div>
+  <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20.2 3.8C12 3.5 5.5 5.1 4 10.1 2.9 13.7 5.5 16 8.5 16c5.1 0 8.2-5.3 11.7-12.2Z"/><path d="M3 21c3-5.5 7.2-8.8 13-11"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-5 5"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 14h6M9 18h3"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 1.5 1.2-1.4 2.4-1.7-.7a8 8 0 0 1-1.6.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.7-1.4-2.4L9.6 15a8 8 0 0 1 0-1.9L8.1 12l1.4-2.4 1.7.7a8 8 0 0 1 1.6-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.6.9l1.7-.7L20.9 12l-1.5 1.1a8 8 0 0 1 0 1.9Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="m12 3-5.3 6h3.1l-4.3 5.2h4.2L7 18h10l-2.7-3.8h4.2L14.2 9h3.1L12 3Z"/><path d="M12 18v3"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="m20 4-9 9"/><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/><circle cx="19" cy="12" r="1.25"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#dashboard" aria-label="Crislyn World home">
+        <span class="brand-mark"><svg><use href="#i-leaf"/></svg></span>
+        <span class="brand-name">Crislyn World</span>
+      </a>
+      <nav class="side-nav" aria-label="Main navigation">
+        <div class="nav-group-label">Explore</div>
+        <a class="nav-link active" href="#dashboard" data-section="dashboard"><svg><use href="#i-grid"/></svg><span>Dashboard</span></a>
+        <a class="nav-link" href="#profiles" data-section="profiles"><svg><use href="#i-users"/></svg><span>Community profiles</span></a>
+        <a class="nav-link" href="#tree" data-section="tree"><svg><use href="#i-leaf"/></svg><span>Trees</span><span class="count-pill" id="tree-count">0</span></a>
+        <div id="tree-nav" class="tree-nav"></div>
+        <a class="nav-link" href="#stories" data-section="stories"><svg><use href="#i-chat"/></svg><span>Stories</span></a>
+        <div class="nav-group-label">Learn</div>
+        <a class="nav-link" href="#why-this-tree" data-section="why-this-tree"><svg><use href="#i-leaf"/></svg><span>Why I chose this tree</span></a>
+        <a class="nav-link" href="#science" data-section="science"><svg><use href="#i-chart"/></svg><span>Science behind the tree</span></a>
+        <a class="nav-link" href="#location" data-section="location"><svg><use href="#i-pin"/></svg><span>Planting location</span></a>
+        <a class="nav-link" href="#monitoring" data-section="monitoring"><svg><use href="#i-clipboard"/></svg><span>Monitoring history</span></a>
+        <a class="nav-link" href="#growth" data-section="growth"><svg><use href="#i-chart"/></svg><span>Growth</span></a>
+        <a class="nav-link" href="#matters" data-section="matters"><svg><use href="#i-heart"/></svg><span>Why it matters</span></a>
+        <a class="nav-link" href="#free-choice" data-section="free-choice"><svg><use href="#i-leaf"/></svg><span>Plant a tree</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <a class="nav-link" href="#settings" data-section="settings"><svg><use href="#i-settings"/></svg><span>Settings</span></a>
+        <a class="nav-link" href="login.html" id="auth-link"><svg><use href="#i-users"/></svg><span id="auth-link-label">Log in</span></a>
+        <div class="sidebar-profile">
+          <div class="sidebar-avatar" id="sidebar-avatar">CW</div>
+          <div><strong id="sidebar-user">Guest visitor</strong><small id="sidebar-role">Public access</small></div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="icon-button mobile-menu" id="menu-toggle" type="button" aria-label="Open navigation"><svg><use href="#i-menu"/></svg></button>
+        <div class="breadcrumb"><span>Crislyn World</span><strong id="current-page">Dashboard</strong></div>
+        <div class="topbar-actions">
+          <div class="search-field"><button class="search-toggle" id="search-toggle" type="button" aria-label="Open search" aria-controls="site-search" aria-expanded="false"><svg><use href="#i-search"/></svg></button><input id="site-search" type="search" placeholder="Search this section" aria-label="Search current section"></div>
+          <a class="button button-glass" id="top-auth" href="login.html">Log in</a>
+        </div>
+      </header>
+
+      <div class="search-feedback" id="search-feedback" aria-live="polite"></div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      <div id="tree-form-wrap"></div>
+
+      <section class="page-section active" id="dashboard" data-title="Dashboard">
+        <div class="dashboard-hero">
+          <div class="hero-copy">
+            <p class="eyebrow">COMMUNITY TREE SCIENCE</p>
+            <h1 id="dashboard-greeting">Crislyn World community</h1>
+            <p class="heading-copy">A live view of community contributions, tree growth, and recorded observations.</p>
+            <p class="dashboard-current-date" id="dashboard-date"></p>
+            <button class="button button-primary requires-auth admin-only" id="dashboard-add" type="button"><svg><use href="#i-plus"/></svg> Add inspection</button>
+          </div>
+          <div class="hero-photo-frame"><img id="dashboard-hero-photo" alt=""><video id="dashboard-hero-video" muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video><span class="hero-photo-caption">A living record of community care</span></div>
+        </div>
+        <div class="stat-strip" id="dashboard-stats" aria-label="Community totals">
+          <article class="stat-item"><span class="stat-icon"><svg><use href="#i-leaf"/></svg></span><span>Total trees planted</span><strong id="stat-trees">—</strong><small id="stat-trees-note">Community tree records</small></article>
+          <article class="stat-item"><span class="stat-icon"><svg><use href="#i-users"/></svg></span><span>Total contributors</span><strong id="stat-members">—</strong><small id="stat-members-note">Linked to planted trees</small></article>
+          <article class="stat-item"><span class="stat-icon"><svg><use href="#i-grid"/></svg></span><span>Tree species</span><strong id="stat-species">—</strong><small id="stat-species-note">Distinct recorded species</small></article>
+          <article class="stat-item"><span class="stat-icon"><svg><use href="#i-clipboard"/></svg></span><span>Monitoring records</span><strong id="stat-monitoring">—</strong><small id="stat-monitoring-note">Within selected period</small></article>
+          <article class="stat-item"><span class="stat-icon"><svg><use href="#i-chart"/></svg></span><span>Trees monitored</span><strong id="stat-monitored-trees">—</strong><small id="stat-monitored-trees-note">Unique trees with records</small></article>
+          <article class="stat-item"><span class="stat-icon"><svg><use href="#i-pin"/></svg></span><span>Latest observation</span><strong id="stat-latest-date">—</strong><small id="stat-latest-date-note">Most recent recorded inspection</small></article>
+        </div>
+        <section class="panel analytics-filter-panel" aria-labelledby="analytics-filters-title">
+          <div class="analytics-filter-heading"><div><p class="eyebrow">EXPLORE THE RECORD</p><h2 id="analytics-filters-title">Analytics filters</h2><p>Tree filters apply across the dashboard. Dates and monitoring status filter observation data.</p></div><button class="button button-outline" id="dashboard-reset-filters" type="button">Reset filters</button></div>
+          <div class="analytics-filter-grid">
+            <label>From observation date<input type="date" id="dashboard-date-from"></label>
+            <label>To observation date<input type="date" id="dashboard-date-to"></label>
+            <label>Tree species<select id="dashboard-filter-species"><option value="all">All species</option></select></label>
+            <label>Contributor<select id="dashboard-filter-contributor"><option value="all">All contributors</option></select></label>
+            <label>Monitoring status<select id="dashboard-filter-status"><option value="all">All records</option><option value="verified">Verified records</option><option value="sample">Sample / estimated</option></select></label>
+          </div>
+          <p class="analytics-filter-status" id="dashboard-filter-status-message" role="status" aria-live="polite"></p>
+        </section>
+        <section class="analytics-section" aria-labelledby="dashboard-primary-title">
+          <div class="analytics-section-heading"><div><p class="eyebrow">TREE GROWTH & BIODIVERSITY</p><h2 id="dashboard-primary-title">Community analytics</h2></div><p>Charts use the records currently available in Supabase.</p></div>
+          <div class="analytics-grid analytics-grid-primary">
+            <article class="panel analytics-card" data-chart-card>
+              <header class="analytics-card-header"><div><h3>Tree leaf-count trend</h3><p>Recorded leaf counts compared by tree and observation date.</p></div><button class="chart-expand-button" type="button" data-expand-chart aria-expanded="false">Expand chart</button></header>
+              <div id="dashboard-leaf-count-chart" class="analytics-chart" role="region" aria-label="Tree leaf-count comparison over time"><div class="empty-state analytics-empty-state">Loading community records…</div></div>
+              <p class="analytics-chart-note" id="dashboard-growth-note"></p>
+            </article>
+            <article class="panel analytics-card" data-chart-card>
+              <header class="analytics-card-header"><div><h3>Species distribution</h3><p>Share of planted trees by recorded species.</p></div><button class="chart-expand-button" type="button" data-expand-chart aria-expanded="false">Expand chart</button></header>
+              <div id="dashboard-species-chart" class="analytics-chart analytics-chart-compact" role="region" aria-label="Tree species distribution"><div class="empty-state analytics-empty-state">Loading tree records…</div></div>
+            </article>
+          </div>
+          <div class="analytics-grid analytics-grid-secondary">
+            <article class="panel analytics-card" data-chart-card>
+              <header class="analytics-card-header"><div><h3>Tree condition trend</h3><p>Mapped scores from each recorded qualitative condition rating.</p></div><button class="chart-expand-button" type="button" data-expand-chart aria-expanded="false">Expand chart</button></header>
+              <div id="dashboard-condition-chart" class="analytics-chart" role="region" aria-label="Mapped tree-condition scores over time"><div class="empty-state analytics-empty-state">Loading condition records…</div></div>
+              <p class="analytics-chart-note">Demo condition scores are simulated and use this illustrative rubric: Excellent = 90%, Very Good = 75%, Good = 60%, Fair = 40%, Poor = 20%. These are mapped rating scores, not measured percentages of tree health, and are not calculated from leaf count. Simulated records remain marked.</p>
+            </article>
+            <article class="panel analytics-card" data-chart-card>
+              <header class="analytics-card-header"><div><h3>Community contributions</h3><p>Planted trees linked to each contributor.</p></div><button class="chart-expand-button" type="button" data-expand-chart aria-expanded="false">Expand chart</button></header>
+              <div id="dashboard-contributor-donut" class="analytics-chart analytics-chart-compact" role="region" aria-label="Community contribution distribution"><div class="empty-state analytics-empty-state">Loading contributor records…</div></div>
+            </article>
+          </div>
+          <div class="analytics-grid analytics-grid-secondary">
+            <article class="panel analytics-card" data-chart-card>
+              <header class="analytics-card-header"><div><h3>Latest recorded tree health</h3><p>Each tree is counted once using its latest available inspection.</p></div><button class="chart-expand-button" type="button" data-expand-chart aria-expanded="false">Expand chart</button></header>
+              <div id="dashboard-health-chart" class="analytics-chart" role="region" aria-label="Latest recorded tree health distribution"><div class="empty-state analytics-empty-state">Loading health records…</div></div>
+            </article>
+            <article class="panel analytics-card tree-growth-summary-card">
+              <header class="analytics-card-header"><div><h3>Tree growth summary</h3><p>Initial-to-latest recorded leaf counts by tree.</p></div></header>
+              <div id="dashboard-tree-summary" class="tree-growth-summary"><div class="empty-state analytics-empty-state">Loading growth summaries…</div></div>
+            </article>
+          </div>
+          <div class="analytics-grid analytics-grid-secondary">
+            <article class="panel analytics-card analytics-weather-card" data-chart-card>
+              <header class="analytics-card-header"><div><h3>Weather and monitoring timeline</h3><p>Recorded weather entries aligned with tree observations.</p></div><button class="chart-expand-button" type="button" data-expand-chart aria-expanded="false">Expand chart</button></header>
+              <div id="dashboard-weather-timeline" class="analytics-chart" role="region" aria-label="Weather entries and tree monitoring timeline"><div class="empty-state analytics-empty-state">Loading weather and monitoring records…</div></div>
+            </article>
+          </div>
+        </section>
+        <section class="analytics-section" aria-labelledby="dashboard-activity-title">
+          <div class="analytics-section-heading"><div><p class="eyebrow">COMMUNITY ACTIVITY</p><h2 id="dashboard-activity-title">Recent activity</h2></div><a class="text-link" href="#tree" data-section="tree">Explore all trees</a></div>
+          <div class="analytics-grid analytics-grid-activity">
+            <article class="panel analytics-activity-card"><header><h3>Recent tree contributions</h3><p>Latest registered tree records.</p></header><div id="dashboard-trees" class="analytics-activity-list"><div class="empty-state">Loading tree contributions…</div></div></article>
+            <article class="panel analytics-activity-card"><header><h3>Recent monitoring</h3><p>Latest inspections in the selected range.</p></header><div id="dashboard-recent-monitoring" class="analytics-activity-list"><div class="empty-state">Loading monitoring activity…</div></div></article>
+            <article class="panel analytics-activity-card"><header><h3>Contributor leaderboard</h3><p>Ranked by linked tree contributions.</p></header><div id="dashboard-leaderboard" class="analytics-activity-list"><div class="empty-state">Loading contributor records…</div></div></article>
+          </div>
+        </section>
+        <section class="panel environmental-overview" aria-labelledby="environmental-overview-title">
+          <div><p class="eyebrow">MEASURED ENVIRONMENTAL IMPACT</p><h2 id="environmental-overview-title">Environmental overview</h2><p>Tree planting supports local stewardship and learning connected to SDG 13: Climate Action and SDG 15: Life on Land. Carbon storage, oxygen production, and survival rates are not estimated here; verified field measurements are needed before reporting them.</p></div>
+          <div class="environmental-measurement-state"><span class="environmental-state-icon" aria-hidden="true">—</span><strong>No measured impact data</strong><small>Add verified, method-documented field measurements to report environmental outcomes.</small></div>
+        </section>
+        <div class="dashboard-supporting-grid">
+          <article class="panel tree-feature searchable"><div class="panel-heading"><div><p class="eyebrow">FEATURED RECORD</p><h2 id="featured-tree-title">No registered tree</h2></div></div><div id="featured-tree" class="empty-state">No tree records yet.</div></article>
+          <article class="panel monitoring-overview searchable"><div class="panel-heading"><div><p class="eyebrow">MONITORING DATA</p><h2>Record quality</h2><p>Sample observations are clearly marked; health is never inferred when it is unrecorded.</p></div></div><div class="monitoring-analytics" id="dashboard-monitoring-analytics"></div></article>
+        </div>
+        <section class="dashboard-story-preview" aria-label="Recent stories"><div id="dashboard-stories"></div></section>
+      </section>
+
+      <section class="page-section" id="profiles" data-title="Community profiles">
+        <div class="page-heading heading-row"><div><h1>Community profiles</h1><p class="heading-copy">Meet the people contributing to the tree record.</p></div><button class="button button-primary requires-auth" id="edit-own-profile" type="button">Edit my profile</button></div>
+        <div id="profile-form-wrap"></div>
+        <div id="profiles-grid" class="profiles-grid"><div class="empty-state">Community profiles will appear here.</div></div>
+      </section>
+
+      <section class="page-section" id="profile-detail" data-title="Community profile">
+        <button class="text-link profile-back-link" type="button" data-section="profiles">Back to community profiles</button>
+        <div id="profile-detail-content"><div class="empty-state">Choose a community profile to view its contributions.</div></div>
+      </section>
+
+      <section class="page-section" id="tree" data-title="Trees">
+        <div class="page-heading heading-row"><div><h1 id="selected-tree-heading">Trees</h1><p class="heading-copy">Species details, planting information, and observations.</p></div><button class="button button-primary requires-auth admin-only" id="add-tree" type="button"><svg><use href="#i-plus"/></svg> Add tree</button></div>
+        <div id="tree-detail" class="panel tree-detail-card"><div class="empty-state">Tree details will appear here.</div></div>
+      </section>
+
+      <section class="page-section" id="science" data-title="Science behind the tree">
+        <div class="page-heading"><h1>Science behind the tree</h1><p class="heading-copy">Species information and references connected to each tree.</p></div>
+        <article class="panel science-main" id="science-content"><div class="empty-state">Science information will appear when a tree is selected.</div></article>
+      </section>
+
+      <section class="page-section" id="growth" data-title="Growth">
+        <div class="page-heading heading-row"><div><h1>Growth</h1><p class="heading-copy">Recorded leaf counts over time for the selected tree.</p></div><button class="button button-primary requires-auth admin-only" id="growth-add" type="button"><svg><use href="#i-plus"/></svg> Add inspection</button></div>
+        <div class="panel full-chart-panel"><div id="growth-chart" class="leaf-chart"><div class="empty-state">More monitoring records are needed to create a chart.</div></div></div>
+      </section>
+
+      <section class="page-section" id="monitoring" data-title="Monitoring history">
+        <div class="page-heading heading-row"><div><h1>Monitoring history</h1><p class="heading-copy">Regular inspections document changes in leaf counts and visible condition. These records support environmental learning; leaf count alone does not determine plant health.</p></div><button class="button button-primary requires-auth admin-only" id="add-monitoring" type="button"><svg><use href="#i-plus"/></svg> Add inspection</button></div>
+        <div id="monitoring-form-wrap"></div>
+        <div class="monitoring-analytics" id="monitoring-analytics"></div>
+        <div class="monitoring-history-grid" id="monitoring-history"><div class="empty-state">Monitoring history will appear here.</div></div>
+      </section>
+
+      <section class="page-section" id="location" data-title="Planting location">
+        <div class="page-heading"><h1>Planting location</h1><p class="heading-copy">Where each tree was planted.</p></div>
+        <div class="location-grid" id="location-content"><article class="panel"><div class="empty-state">Planting locations will appear here.</div></article></div>
+      </section>
+
+      <section class="page-section" id="stories" data-title="Stories">
+        <div class="page-heading"><h1>Stories</h1><p class="heading-copy">Personal reflections from the community.</p></div>
+        <div class="stories-column">
+          <article class="story-composer" id="story-composer" hidden>
+            <div class="story-avatar" id="story-composer-avatar" aria-hidden="true">CW</div>
+            <button class="story-composer-prompt requires-auth" id="add-story" type="button">Share a story…</button>
+          </article>
+          <div id="story-form-wrap"></div>
+          <div class="story-feed" id="story-feed"><div class="empty-state">No stories yet. Be the first to share.</div></div>
+        </div>
+      </section>
+
+      <section class="page-section" id="why-this-tree" data-title="Why I chose this tree">
+        <div class="page-heading"><h1>Why I chose this tree</h1><p class="heading-copy">Personal reasons shared by contributors.</p></div>
+        <div id="why-content" class="reflection-grid"><div class="empty-state">Community reflections will appear here.</div></div>
+      </section>
+
+      <section class="page-section" id="matters" data-title="Why it matters">
+        <div class="page-heading"><h1>Why it matters</h1><p class="heading-copy">Local observation connects science, technology, and society.</p></div>
+        <article class="panel matters-hero searchable"><div><h2>Tree planting connects local action with global environmental goals.</h2><p>Students use scientific observation to learn how trees grow, technology to keep transparent records, and community participation to care for shared green spaces. Monitoring entries are real observations, not estimated environmental impact claims.</p><p><strong>SDG 13: Climate Action</strong> supports climate awareness and locally grounded learning.</p><p><strong>SDG 15: Life on Land</strong> encourages care for terrestrial ecosystems and biodiversity.</p></div></article>
+        <div class="matter-cards"><article class="panel searchable"><h3>Observe and learn</h3><p>Students record species, planting conditions, and repeatable growth observations with sources for factual claims.</p></article><article class="panel searchable"><h3>Keep a shared record</h3><p>The website stores tree profiles, photographs, and monitoring history so updates remain connected to each contribution.</p></article><article class="panel searchable"><h3>Build community stewardship</h3><p>Public profiles and stories make student contributions visible and invite the community to support responsible tree care.</p></article></div>
+      </section>
+
+      <section class="page-section" id="free-choice" data-title="Plant a tree">
+        <article class="plant-tree-card searchable">
+          <div class="plant-tree-copy">
+            <h1>Plant a tree</h1>
+            <p class="plant-tree-tagline">Every $1 you give plants one tree.</p>
+            <a class="button button-primary plant-donate-link" href="#" data-donate-url="https://onetreeplanted.org/products/plant-trees" target="_blank" rel="noopener noreferrer"><span>Donate at One Tree Planted</span><svg aria-hidden="true"><use href="#i-external"/></svg></a>
+            <p class="plant-tree-note">Opens onetreeplanted.org. Donations go to One Tree Planted, not to Crislyn World.</p>
+            <div class="plant-tree-nonprofit">
+              <span class="plant-tree-chip">501(c)(3) nonprofit</span>
+              <span class="plant-tree-chip">Candid Platinum Seal of Transparency</span>
+              <a class="plant-tree-profile-link" href="https://www.guidestar.org/profile/46-4664562" target="_blank" rel="noopener noreferrer">View nonprofit profile</a>
+            </div>
+          </div>
+          <div class="plant-tree-picker">
+            <fieldset class="plant-amount-group">
+              <legend class="visually-hidden">Choose an amount in US dollars</legend>
+              <div class="plant-amount-options">
+                <label class="plant-amount-option"><input class="visually-hidden" type="radio" name="plant-amount" value="10"><span class="plant-amount-pill"><span>$10</span><small>USD</small></span></label>
+                <label class="plant-amount-option"><input class="visually-hidden" type="radio" name="plant-amount" value="25" checked><span class="plant-amount-pill"><span>$25</span><small>USD</small></span></label>
+                <label class="plant-amount-option"><input class="visually-hidden" type="radio" name="plant-amount" value="50"><span class="plant-amount-pill"><span>$50</span><small>USD</small></span></label>
+                <label class="plant-amount-option"><input class="visually-hidden" type="radio" name="plant-amount" value="100"><span class="plant-amount-pill"><span>$100</span><small>USD</small></span></label>
+              </div>
+            </fieldset>
+            <div class="plant-tree-count" id="plant-tree-count" aria-live="polite" aria-atomic="true">25 trees</div>
+            <div class="plant-tree-icon-grid" id="plant-tree-icons" aria-hidden="true"></div>
+          </div>
+        </article>
+        <script>
+          (() => {
+            const section = document.currentScript.closest("#free-choice");
+            const amountInputs = section.querySelectorAll('input[name="plant-amount"]');
+            const treeCount = section.querySelector("#plant-tree-count");
+            const treeIcons = section.querySelector("#plant-tree-icons");
+            const donateLink = section.querySelector(".plant-donate-link");
+            const svgNamespace = "http://www.w3.org/2000/svg";
+
+            donateLink.href = donateLink.dataset.donateUrl;
+
+            const updateTreePreview = (amount) => {
+              treeCount.textContent = `${amount} ${amount === 1 ? "tree" : "trees"}`;
+              const iconCount = Math.min(amount, 25);
+              const icons = document.createDocumentFragment();
+              for (let index = 0; index < iconCount; index++) {
+                const icon = document.createElementNS(svgNamespace, "svg");
+                const use = document.createElementNS(svgNamespace, "use");
+                icon.setAttribute("viewBox", "0 0 24 24");
+                icon.setAttribute("aria-hidden", "true");
+                icon.classList.add("plant-tree-icon");
+                icon.style.setProperty("--sprout-order", index);
+                use.setAttribute("href", "#i-tree");
+                icon.append(use);
+                icons.append(icon);
+              }
+              treeIcons.replaceChildren(icons);
+            };
+
+            amountInputs.forEach((input) => {
+              input.addEventListener("change", () => updateTreePreview(Number(input.value)));
+            });
+            updateTreePreview(Number(section.querySelector('input[name="plant-amount"]:checked').value));
+          })();
+        </script>
+      </section>
+
+      <section class="page-section" id="settings" data-title="Settings">
+        <div class="page-heading"><h1>Settings</h1><p class="heading-copy">Manage your community account.</p></div>
+        <div class="settings-grid">
+          <article class="panel settings-card"><h2>Account</h2><p id="connection-status">Loading your account…</p><button class="button button-glass" id="logout-button" type="button">Log out</button></article>
+          <article class="panel settings-card admin-only hidden" id="site-background-settings">
+            <h2>Website background</h2>
+            <p>Choose an image or a short video for the page-wide background. This does not change the dashboard photo.</p>
+            <div class="background-media-preview" id="site-background-preview"></div>
+            <form id="site-background-form">
+              <label>Background image or video<input name="media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" required><small class="upload-hint">JPG, PNG, or WebP up to 5 MB; MP4 or WebM up to 25 MB.</small></label>
+              <button class="button button-primary" type="submit">Save background</button>
+            </form>
+            <button class="button button-outline clear-background-button" id="clear-site-background" type="button">Use tree photo or canopy background</button>
+            <p class="background-media-status" id="site-background-status" role="status"></p>
+          </article>
+          <article class="panel settings-card admin-only hidden" id="dashboard-hero-settings">
+            <h2>Dashboard photo</h2>
+            <p>Choose the large photo beside the dashboard welcome text. It is managed separately from the page-wide background.</p>
+            <div class="background-media-preview" id="dashboard-hero-preview"></div>
+            <form id="dashboard-hero-form">
+              <label>Dashboard photo<input name="media" type="file" accept="image/jpeg,image/png,image/webp" required><small class="upload-hint">JPG, PNG, or WebP up to 5 MB.</small></label>
+              <button class="button button-primary" type="submit">Save dashboard photo</button>
+            </form>
+            <button class="button button-outline clear-background-button" id="clear-dashboard-hero" type="button">Use latest tree photo</button>
+            <p class="background-media-status" id="dashboard-hero-status" role="status"></p>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div class="mobile-backdrop" id="mobile-backdrop"></div>
+</body>
+</html>
